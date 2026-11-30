@@ -43,7 +43,7 @@ Os arquivos foram restaurados e os sensores voltaram a ficar verdes.
 ## 4. Limitações conhecidas (não escondidas)
 
 - **Avaliação pequena**: 6 perguntas, uma rodada por alvo. O modelo roda com temperatura 0, mas não é determinístico.
-- **CI não executado no GitHub**: o repositório ainda é local; `.github/workflows/ci.yml` existe mas nunca rodou. Branch protection não configurada.
+- **CI**: executado no GitHub (2 checks verdes) e `main` protegido; só testes sem chave rodam lá, a avaliação com modelo real roda apenas localmente.
 - **Google ADK não foi usado**: a versão portada é em LangChain (escolha permitida pelo enunciado).
 - **Subagent revisor**: `Write` e `Edit` bloqueados, mas ele ainda tem `Bash`, que poderia escrever arquivos por outro caminho. Não foi testado numa PR de verdade neste repositório.
 - **Dados fictícios** e só 4 tools de leitura; nenhuma ferramenta que escreve ou chama serviço externo.
