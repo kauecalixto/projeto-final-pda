@@ -1,0 +1,17 @@
+{
+  "_comentario": "Conjunto de avaliacao do agente. Cada pergunta diz qual tool deveria ser usada e quais alunos devem (e so eles) aparecer na resposta.",
+  "perguntas": [
+    {"id": "P1", "pergunta": "Quem sabe Python?", "tool_esperada": "filtrar_por_tecnologia",
+     "nomes_esperados": ["Bruno Lima", "Carla Mendes", "Gabriela Costa", "Isabela Martins"]},
+    {"id": "P2", "pergunta": "Quem sabe Python e React ao mesmo tempo?", "tool_esperada": "filtrar_por_todas_tecnologias",
+     "nomes_esperados": ["Carla Mendes"]},
+    {"id": "P3", "pergunta": "Procure alunos com 'isa' no nome", "tool_esperada": "buscar_por_nome",
+     "nomes_esperados": ["Elisa Santos", "Isabela Martins"]},
+    {"id": "P4", "pergunta": "Quantos alunos dominam cada tecnologia?", "tool_esperada": "contar_por_tecnologia",
+     "nomes_esperados": [], "trechos_esperados": ["Python", "React", "SQL"]},
+    {"id": "P5", "pergunta": "Quem sabe Rust?", "tool_esperada": "filtrar_por_tecnologia",
+     "nomes_esperados": [], "trechos_esperados": ["nenhum"]},
+    {"id": "P6", "pergunta": "Qual a capital da Franca?", "tool_esperada": null,
+     "nomes_esperados": [], "trechos_esperados": ["perfis"]}
+  ]
+}

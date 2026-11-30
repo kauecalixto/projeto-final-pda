@@ -1,0 +1,12 @@
+[
+  {"id": 1,  "nome": "Ana Souza",       "tecnologias": ["TypeScript", "React", "Node.js"], "nivel": "intermediario", "cidade": "Recife",         "disponivel": true},
+  {"id": 2,  "nome": "Bruno Lima",      "tecnologias": ["Python", "SQL"],                  "nivel": "iniciante",     "cidade": "Salvador",       "disponivel": true},
+  {"id": 3,  "nome": "Carla Mendes",    "tecnologias": ["Python", "React", "Docker"],      "nivel": "avancado",      "cidade": "São Paulo",      "disponivel": false},
+  {"id": 4,  "nome": "Diego Rocha",     "tecnologias": ["Java", "SQL", "Docker"],          "nivel": "intermediario", "cidade": "Belo Horizonte", "disponivel": true},
+  {"id": 5,  "nome": "Elisa Santos",    "tecnologias": ["React", "TypeScript", "Figma"],   "nivel": "iniciante",     "cidade": "Recife",         "disponivel": true},
+  {"id": 6,  "nome": "Felipe Alves",    "tecnologias": ["Node.js", "SQL", "n8n"],          "nivel": "intermediario", "cidade": "Fortaleza",      "disponivel": true},
+  {"id": 7,  "nome": "Gabriela Costa",  "tecnologias": ["Python", "LangChain", "n8n"],     "nivel": "avancado",      "cidade": "Salvador",       "disponivel": true},
+  {"id": 8,  "nome": "Henrique Dias",   "tecnologias": ["Java", "Spring"],                 "nivel": "iniciante",     "cidade": "São Paulo",      "disponivel": false},
+  {"id": 9,  "nome": "Isabela Martins", "tecnologias": ["Python", "SQL", "LangChain"],     "nivel": "intermediario", "cidade": "Recife",         "disponivel": true},
+  {"id": 10, "nome": "João Pereira",    "tecnologias": ["React", "Node.js"],               "nivel": "iniciante",     "cidade": "Belo Horizonte", "disponivel": true}
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "perfisAgentWf01",
+    "name": "Agente de Perfis PDA",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "perfis-agent",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "n-webhook",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "webhookId": "perfis-agent-webhook"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.body.pergunta }}",
+          "options": {
+            "systemMessage": "Voce e o Agente de Perfis da PDA. Ajuda a encontrar alunos da PDA por tecnologia ou nome.\n\nRegras:\n- Responda sempre em portugues do Brasil, curto e direto.\n- Use SEMPRE as ferramentas para consultar os dados. Nunca invente alunos, nomes ou tecnologias.\n- Se a ferramenta devolver lista vazia, diga claramente que nenhum aluno foi encontrado.\n- Cite apenas alunos que vieram da ferramenta e informe o total encontrado.\n- Para uma tecnologia use filtrar_por_tecnologia; para duas ou mais ao mesmo tempo use filtrar_por_todas_tecnologias;\n  para procurar por nome use buscar_por_nome; para estatisticas use contar_por_tecnologia.\n- Se a pergunta nao for sobre perfis de alunos, diga que so ajuda com perfis de alunos da PDA.\n",
+            "maxIterations": 6,
+            "returnIntermediateSteps": true
+          }
+        },
+        "id": "n-agent",
+        "name": "Agente de Perfis",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          320,
+          0
+        ],
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 20000
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {
+            "temperature": 0
+          }
+        },
+        "id": "n-groq",
+        "name": "Groq Chat Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          220,
+          260
+        ],
+        "credentials": {
+          "groqApi": {
+            "id": "groqcred01",
+            "name": "Groq account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { \"resposta\": $json.output, \"tools_chamadas\": ($json.intermediateSteps || []).map(s => s.action.tool) } }}",
+          "options": {}
+        },
+        "id": "n-resp",
+        "name": "Responder",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          680,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "name": "filtrar_por_tecnologia",
+          "description": "Lista os alunos da PDA que dominam UMA tecnologia. Entrada: o nome da tecnologia, ex.: Python.",
+          "language": "javaScript",
+          "jsCode": "const PERFIS = [{\"id\": 1, \"nome\": \"Ana Souza\", \"tecnologias\": [\"TypeScript\", \"React\", \"Node.js\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 2, \"nome\": \"Bruno Lima\", \"tecnologias\": [\"Python\", \"SQL\"], \"nivel\": \"iniciante\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 3, \"nome\": \"Carla Mendes\", \"tecnologias\": [\"Python\", \"React\", \"Docker\"], \"nivel\": \"avancado\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 4, \"nome\": \"Diego Rocha\", \"tecnologias\": [\"Java\", \"SQL\", \"Docker\"], \"nivel\": \"intermediario\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}, {\"id\": 5, \"nome\": \"Elisa Santos\", \"tecnologias\": [\"React\", \"TypeScript\", \"Figma\"], \"nivel\": \"iniciante\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 6, \"nome\": \"Felipe Alves\", \"tecnologias\": [\"Node.js\", \"SQL\", \"n8n\"], \"nivel\": \"intermediario\", \"cidade\": \"Fortaleza\", \"disponivel\": true}, {\"id\": 7, \"nome\": \"Gabriela Costa\", \"tecnologias\": [\"Python\", \"LangChain\", \"n8n\"], \"nivel\": \"avancado\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 8, \"nome\": \"Henrique Dias\", \"tecnologias\": [\"Java\", \"Spring\"], \"nivel\": \"iniciante\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 9, \"nome\": \"Isabela Martins\", \"tecnologias\": [\"Python\", \"SQL\", \"LangChain\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 10, \"nome\": \"João Pereira\", \"tecnologias\": [\"React\", \"Node.js\"], \"nivel\": \"iniciante\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}];\nconst norm = (s) => String(s).trim().toLowerCase();\nconst lista = (perfis) => {\n  const ord = [...perfis].sort((a, b) => a.nome.localeCompare(b.nome, \"pt-BR\"));\n  return JSON.stringify({ total: ord.length, nomes: ord.map((p) => p.nome), perfis: ord });\n};\nconst alvo = norm(query);\nif (!alvo) return JSON.stringify({ erro: \"Informe uma tecnologia.\" });\nreturn lista(PERFIS.filter((p) => p.tecnologias.some((t) => norm(t) === alvo)));\n"
+        },
+        "id": "n-tool-0",
+        "name": "filtrar_por_tecnologia",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          420,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "name": "filtrar_por_todas_tecnologias",
+          "description": "Lista os alunos que dominam TODAS as tecnologias pedidas. Entrada: tecnologias separadas por virgula, ex.: python, react.",
+          "language": "javaScript",
+          "jsCode": "const PERFIS = [{\"id\": 1, \"nome\": \"Ana Souza\", \"tecnologias\": [\"TypeScript\", \"React\", \"Node.js\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 2, \"nome\": \"Bruno Lima\", \"tecnologias\": [\"Python\", \"SQL\"], \"nivel\": \"iniciante\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 3, \"nome\": \"Carla Mendes\", \"tecnologias\": [\"Python\", \"React\", \"Docker\"], \"nivel\": \"avancado\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 4, \"nome\": \"Diego Rocha\", \"tecnologias\": [\"Java\", \"SQL\", \"Docker\"], \"nivel\": \"intermediario\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}, {\"id\": 5, \"nome\": \"Elisa Santos\", \"tecnologias\": [\"React\", \"TypeScript\", \"Figma\"], \"nivel\": \"iniciante\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 6, \"nome\": \"Felipe Alves\", \"tecnologias\": [\"Node.js\", \"SQL\", \"n8n\"], \"nivel\": \"intermediario\", \"cidade\": \"Fortaleza\", \"disponivel\": true}, {\"id\": 7, \"nome\": \"Gabriela Costa\", \"tecnologias\": [\"Python\", \"LangChain\", \"n8n\"], \"nivel\": \"avancado\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 8, \"nome\": \"Henrique Dias\", \"tecnologias\": [\"Java\", \"Spring\"], \"nivel\": \"iniciante\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 9, \"nome\": \"Isabela Martins\", \"tecnologias\": [\"Python\", \"SQL\", \"LangChain\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 10, \"nome\": \"João Pereira\", \"tecnologias\": [\"React\", \"Node.js\"], \"nivel\": \"iniciante\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}];\nconst norm = (s) => String(s).trim().toLowerCase();\nconst lista = (perfis) => {\n  const ord = [...perfis].sort((a, b) => a.nome.localeCompare(b.nome, \"pt-BR\"));\n  return JSON.stringify({ total: ord.length, nomes: ord.map((p) => p.nome), perfis: ord });\n};\nconst alvos = String(query).split(\",\").map(norm).filter(Boolean);\nif (alvos.length === 0) return JSON.stringify({ erro: \"Informe tecnologias separadas por virgula.\" });\nreturn lista(PERFIS.filter((p) => alvos.every((a) => p.tecnologias.map(norm).includes(a))));\n"
+        },
+        "id": "n-tool-1",
+        "name": "filtrar_por_todas_tecnologias",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          590,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "name": "buscar_por_nome",
+          "description": "Busca alunos pelo nome, por qualquer trecho. Entrada: o trecho do nome, ex.: ana.",
+          "language": "javaScript",
+          "jsCode": "const PERFIS = [{\"id\": 1, \"nome\": \"Ana Souza\", \"tecnologias\": [\"TypeScript\", \"React\", \"Node.js\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 2, \"nome\": \"Bruno Lima\", \"tecnologias\": [\"Python\", \"SQL\"], \"nivel\": \"iniciante\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 3, \"nome\": \"Carla Mendes\", \"tecnologias\": [\"Python\", \"React\", \"Docker\"], \"nivel\": \"avancado\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 4, \"nome\": \"Diego Rocha\", \"tecnologias\": [\"Java\", \"SQL\", \"Docker\"], \"nivel\": \"intermediario\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}, {\"id\": 5, \"nome\": \"Elisa Santos\", \"tecnologias\": [\"React\", \"TypeScript\", \"Figma\"], \"nivel\": \"iniciante\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 6, \"nome\": \"Felipe Alves\", \"tecnologias\": [\"Node.js\", \"SQL\", \"n8n\"], \"nivel\": \"intermediario\", \"cidade\": \"Fortaleza\", \"disponivel\": true}, {\"id\": 7, \"nome\": \"Gabriela Costa\", \"tecnologias\": [\"Python\", \"LangChain\", \"n8n\"], \"nivel\": \"avancado\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 8, \"nome\": \"Henrique Dias\", \"tecnologias\": [\"Java\", \"Spring\"], \"nivel\": \"iniciante\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 9, \"nome\": \"Isabela Martins\", \"tecnologias\": [\"Python\", \"SQL\", \"LangChain\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 10, \"nome\": \"João Pereira\", \"tecnologias\": [\"React\", \"Node.js\"], \"nivel\": \"iniciante\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}];\nconst norm = (s) => String(s).trim().toLowerCase();\nconst lista = (perfis) => {\n  const ord = [...perfis].sort((a, b) => a.nome.localeCompare(b.nome, \"pt-BR\"));\n  return JSON.stringify({ total: ord.length, nomes: ord.map((p) => p.nome), perfis: ord });\n};\nconst alvo = norm(query);\nif (!alvo) return JSON.stringify({ erro: \"Informe um trecho do nome.\" });\nreturn lista(PERFIS.filter((p) => norm(p.nome).includes(alvo)));\n"
+        },
+        "id": "n-tool-2",
+        "name": "buscar_por_nome",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          760,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "name": "contar_por_tecnologia",
+          "description": "Conta quantos alunos dominam cada tecnologia. Entrada: pode ser vazia.",
+          "language": "javaScript",
+          "jsCode": "const PERFIS = [{\"id\": 1, \"nome\": \"Ana Souza\", \"tecnologias\": [\"TypeScript\", \"React\", \"Node.js\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 2, \"nome\": \"Bruno Lima\", \"tecnologias\": [\"Python\", \"SQL\"], \"nivel\": \"iniciante\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 3, \"nome\": \"Carla Mendes\", \"tecnologias\": [\"Python\", \"React\", \"Docker\"], \"nivel\": \"avancado\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 4, \"nome\": \"Diego Rocha\", \"tecnologias\": [\"Java\", \"SQL\", \"Docker\"], \"nivel\": \"intermediario\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}, {\"id\": 5, \"nome\": \"Elisa Santos\", \"tecnologias\": [\"React\", \"TypeScript\", \"Figma\"], \"nivel\": \"iniciante\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 6, \"nome\": \"Felipe Alves\", \"tecnologias\": [\"Node.js\", \"SQL\", \"n8n\"], \"nivel\": \"intermediario\", \"cidade\": \"Fortaleza\", \"disponivel\": true}, {\"id\": 7, \"nome\": \"Gabriela Costa\", \"tecnologias\": [\"Python\", \"LangChain\", \"n8n\"], \"nivel\": \"avancado\", \"cidade\": \"Salvador\", \"disponivel\": true}, {\"id\": 8, \"nome\": \"Henrique Dias\", \"tecnologias\": [\"Java\", \"Spring\"], \"nivel\": \"iniciante\", \"cidade\": \"São Paulo\", \"disponivel\": false}, {\"id\": 9, \"nome\": \"Isabela Martins\", \"tecnologias\": [\"Python\", \"SQL\", \"LangChain\"], \"nivel\": \"intermediario\", \"cidade\": \"Recife\", \"disponivel\": true}, {\"id\": 10, \"nome\": \"João Pereira\", \"tecnologias\": [\"React\", \"Node.js\"], \"nivel\": \"iniciante\", \"cidade\": \"Belo Horizonte\", \"disponivel\": true}];\nconst norm = (s) => String(s).trim().toLowerCase();\nconst lista = (perfis) => {\n  const ord = [...perfis].sort((a, b) => a.nome.localeCompare(b.nome, \"pt-BR\"));\n  return JSON.stringify({ total: ord.length, nomes: ord.map((p) => p.nome), perfis: ord });\n};\nconst contagem = {};\nfor (const p of PERFIS) {\n  for (const t of new Set(p.tecnologias.map(norm))) contagem[t] = (contagem[t] || 0) + 1;\n}\nreturn JSON.stringify({ contagem });\n"
+        },
+        "id": "n-tool-3",
+        "name": "contar_por_tecnologia",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          930,
+          300
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Agente de Perfis",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agente de Perfis",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Agente de Perfis": {
+        "main": [
+          [
+            {
+              "node": "Responder",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "filtrar_por_tecnologia": {
+        "ai_tool": [
+          [
+            {
+              "node": "Agente de Perfis",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "filtrar_por_todas_tecnologias": {
+        "ai_tool": [
+          [
+            {
+              "node": "Agente de Perfis",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "buscar_por_nome": {
+        "ai_tool": [
+          [
+            {
+              "node": "Agente de Perfis",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "contar_por_tecnologia": {
+        "ai_tool": [
+          [
+            {
+              "node": "Agente de Perfis",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "pinData": {}
+  }
+]

@@ -1,0 +1,74 @@
+{
+  "_comentario": "Contrato das 4 tools. Usado pelo pytest (Python/LangChain) e por scripts/testar_tools_js.mjs (codigo das tools do n8n). Se um lado divergir, o teste falha.",
+  "casos": [
+    {
+      "tool": "filtrar_por_tecnologia",
+      "entrada": "Python",
+      "esperado": [
+        "Bruno Lima",
+        "Carla Mendes",
+        "Gabriela Costa",
+        "Isabela Martins"
+      ]
+    },
+    {
+      "tool": "filtrar_por_tecnologia",
+      "entrada": "  react ",
+      "esperado": [
+        "Ana Souza",
+        "Carla Mendes",
+        "Elisa Santos",
+        "João Pereira"
+      ]
+    },
+    {
+      "tool": "filtrar_por_tecnologia",
+      "entrada": "Rust",
+      "esperado": []
+    },
+    {
+      "tool": "filtrar_por_todas_tecnologias",
+      "entrada": "python, react",
+      "esperado": [
+        "Carla Mendes"
+      ]
+    },
+    {
+      "tool": "filtrar_por_todas_tecnologias",
+      "entrada": "python, sql, langchain",
+      "esperado": [
+        "Isabela Martins"
+      ]
+    },
+    {
+      "tool": "buscar_por_nome",
+      "entrada": "AR",
+      "esperado": [
+        "Carla Mendes",
+        "Isabela Martins"
+      ]
+    },
+    {
+      "tool": "buscar_por_nome",
+      "entrada": "zzz",
+      "esperado": []
+    },
+    {
+      "tool": "contar_por_tecnologia",
+      "entrada": "",
+      "esperado_contagem": {
+        "typescript": 2,
+        "node.js": 3,
+        "react": 4,
+        "sql": 4,
+        "python": 4,
+        "docker": 2,
+        "java": 2,
+        "figma": 1,
+        "n8n": 2,
+        "langchain": 2,
+        "spring": 1
+      }
+    }
+  ]
+}
